@@ -1151,7 +1151,7 @@ body.light .modal-box,body.light #allTimeModal>div,body.light #archiveModal>div,
               <option value="">請選擇</option>
               <option value="開盤多空">開盤多空</option>
               <option value="階梯順勢">階梯順勢</option>
-              <option value="30k守高低">30k守高低</option>
+              <option value="30k守高低">30k守高低</option><option value="早高低">早高低</option>
               <option value="回踩支撐V">回踩支撐V</option>
               <option value="突破壓力▲">突破壓力▲</option>
               <option value="回測壓力A">回測壓力A</option>
@@ -1420,7 +1420,7 @@ body.light .modal-box,body.light #allTimeModal>div,body.light #archiveModal>div,
       <div class="fg"><label>進場原因</label>
         <select id="Dedit-entry-reason" class="entry-choice-select" aria-label="修改進場原因">
           <option value="">請選擇</option>
-          <option value="開盤多空">開盤多空</option><option value="階梯順勢">階梯順勢</option><option value="30k守高低">30k守高低</option>
+          <option value="開盤多空">開盤多空</option><option value="階梯順勢">階梯順勢</option><option value="30k守高低">30k守高低</option><option value="早高低">早高低</option>
           <option value="回踩支撐V">回踩支撐V</option><option value="突破壓力▲">突破壓力▲</option><option value="回測壓力A">回測壓力A</option>
           <option value="跌破支撐▼">跌破支撐▼</option><option value="回測開盤">回測開盤</option><option value="逆勢停損短">逆勢停損短</option>
           <option value="歷史打法">歷史打法</option><option value="其他">其他</option>
@@ -3373,7 +3373,7 @@ function renderRangeReference(){
   var level=classifyAmplitudeValue(amp);
   var smallMax=ranges.small&&ranges.small.max;
   var pct=(a.dataReady&&smallMax>0)?Math.round(amp/smallMax*100):null;
-  // V102 動態停利：以近20日平均振幅扣除今日已走振幅，估算尚未消耗的日內波動空間。
+  // V103 動態停利：以近20日平均振幅扣除今日已走振幅，估算尚未消耗的日內波動空間。
   // 這是市場空間估算，不是保證行情一定會走完；不再使用固定60–90／100–130點。
   var avg20=Number(a.avg20);
   if(!(isFinite(avg20)&&avg20>0) && Array.isArray(a.records)){
@@ -3413,6 +3413,42 @@ function renderRangeReference(){
       +'<div style="font-size:12px;color:#16a34a;margin-top:3px">高點回落參考：'+highLow+'</div>'
       +'<div style="font-size:12px;color:#dc2626">低點反彈參考：'+lowHigh+'</div></div>';
   }).join('');
+  // V103：把市場 TP 點數換算成各筆未平倉進場成本對應的實際指數出場參考。
+  // 多單：成本 + TP；空單：成本 - TP。不同進場價分開列示，不混成單一成本。
+  var positionTpHtml='';
+  if(tp1!=null && typeof tp1==='number'){
+    var openGroups=(typeof hubTradeGroups==='function')?hubTradeGroups(hubTodayRows()).filter(function(g){return !g.closed && g.remaining>0;}):[];
+    var posRows=[];
+    openGroups.forEach(function(g){
+      var seen={};
+      (g.rows||[]).forEach(function(r){
+        var cost=Number(r.en);
+        if(!isFinite(cost)||cost<=0) return;
+        var legKey=String(r.entryTime||'')+'|'+String(r.en);
+        if(seen[legKey]) return;
+        seen[legKey]=1;
+        var isLong=g.dir==='B';
+        var isShort=g.dir==='S';
+        if(!isLong&&!isShort) return;
+        var target=isLong?cost+tp1:cost-tp1;
+        posRows.push({id:g.tradeId||('Trade '+g.no),dir:isLong?'多單':'空單',cost:cost,target:target,remaining:g.remaining});
+      });
+    });
+    if(posRows.length){
+      positionTpHtml='<div style="margin-top:10px;border:1px solid var(--border);border-radius:8px;padding:10px">'
+        +'<div style="font-size:12px;font-weight:800;margin-bottom:7px">目前未平倉｜TP1 成本價換算出場指數</div>'
+        +posRows.map(function(x){
+          var color=x.dir==='多單'?'#16a34a':'#dc2626';
+          return '<div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--border)">'
+            +'<div><div style="font-size:11px;color:var(--muted)">'+x.id+'｜'+x.dir+'｜成本 '+fmt(x.cost)+'｜剩餘 '+x.remaining+'口</div>'
+            +'<div style="font-size:11px;color:var(--muted)">'+(x.dir==='多單'?'成本 + TP1 '+fmt(tp1):'成本 − TP1 '+fmt(tp1))+'</div></div>'
+            +'<div style="font-size:19px;font-weight:900;color:'+color+';font-family:monospace">'+fmt(x.target)+'</div></div>';
+        }).join('')
+        +'<div style="font-size:10px;color:var(--muted);margin-top:6px">多單出場參考＝進場成本＋TP1；空單出場參考＝進場成本－TP1。不同進場成本分開顯示。</div></div>';
+    }else{
+      positionTpHtml='<div style="margin-top:10px;padding:9px 10px;background:var(--bg3);border-radius:8px;font-size:11px;color:var(--muted)">目前沒有可辨識的今日未平倉 Trade；有持倉紀錄後，這裡會依各筆成本換算 TP1 出場指數。</div>';
+    }
+  }
   var freshness=a.dataReady
     ? (a.stale ? '<div style="padding:8px;border:1px solid rgba(245,158,11,.5);border-radius:7px;color:var(--warn);font-size:11px;margin-bottom:8px">⚠ 最新資料更新失敗；目前保留並沿用上次成功資料。最近抓到日期：<b>'+String(a.date||'—')+'</b>。請依此日期判斷是否過舊。</div>' : '<div style="font-size:10px;color:var(--muted);margin:0 0 8px">20日資料日期：'+String(a.date||'—')+'｜有效交易日：'+fmt(a.records&&a.records.length)+'/20</div>')
     : '<div style="padding:8px;border:1px solid rgba(248,113,113,.45);border-radius:7px;color:var(--loss);font-size:11px;margin-bottom:8px">⚠ 尚無任何成功抓取過的資料。請確認 Apps Script 網址及部署。</div>';
@@ -3422,6 +3458,7 @@ function renderRangeReference(){
    +'<div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px"><div style="font-size:11px;color:var(--muted)">目前浪級</div><div style="font-size:17px;font-weight:800">'+(a.dataReady?level:'資料未同步')+'</div><div style="font-size:11px;color:var(--muted)">'+(pct==null?'尚無有效小浪區間':('小浪上緣使用 '+pct+'%'))+'</div></div></div>'
    +(validBands.length?'<div style="margin-top:8px;font-size:12px">'+bandHtml+'</div>':'')
    +'<div style="margin-top:10px;border-top:1px solid var(--border);padding-top:9px"><div style="font-size:12px;color:var(--muted)">建議停利空間（點數）</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:6px"><div style="background:var(--bg3);border-radius:7px;padding:8px"><span style="font-size:11px;color:var(--muted)">TP1 分批</span><div style="font-size:17px;font-weight:800">'+tp1+'</div></div><div style="background:var(--bg3);border-radius:7px;padding:8px"><span style="font-size:11px;color:var(--muted)">TP2 延伸</span><div style="font-size:17px;font-weight:800">'+tp2+'</div></div><div style="background:var(--bg3);border-radius:7px;padding:8px"><span style="font-size:11px;color:var(--muted)">TP3 趨勢</span><div style="font-size:17px;font-weight:800">'+tp3+'</div></div></div><div style="font-size:11px;color:var(--muted);margin-top:7px">近20日平均振幅：'+(isFinite(avg20)&&avg20>0?fmt(avg20)+' 點':'—')+'｜今日振幅消耗：'+usedText+'｜估算剩餘空間：'+spaceText+'</div><div style="font-size:12px;margin-top:6px">'+advice+'</div></div>'
+   +positionTpHtml
    +'<div style="font-size:10px;color:var(--muted);margin-top:8px">計算方式：近20日平均振幅－今日已走振幅＝估算剩餘空間；TP1／TP2／TP3 分別取剩餘空間的45%／75%／90%。此為日內波動估算，並非單筆進場後的保證目標；高低差也不等於實際可取得的剩餘行情。</div>';
 }
 
