@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d0f14">
-<title>每日衝浪板｜V102</title>
+<title>每日衝浪板｜P1 V106</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -1465,7 +1465,7 @@ body.light .modal-box,body.light #allTimeModal>div,body.light #archiveModal>div,
   </div>
 </div>
 
-<div class="footer">每日衝浪板 V102 · 動態停利空間 · 小台／微台商品切換 · Firebase 雲端同步 · 僅供參考</div>
+<div class="footer">每日衝浪板 P1 V106 · TP1 即時出場參考 · 動態停利空間 · 小台／微台商品切換 · Firebase 雲端同步 · 僅供參考</div>
 
 <script type="module">
 
@@ -2739,7 +2739,7 @@ window.updateDEntryTp1Preview=function(){
   if(tp1<=0){box.textContent='進場成本：'+Math.round(en).toLocaleString()+'｜今日剩餘振幅空間有限，TP1 暫不提供價格參考。';return;}
   var target=dir==='B'?en+tp1:en-tp1;
   box.innerHTML='<span style="font-weight:800;color:var(--text)">本筆 TP1 出場參考</span>　'+(dir==='B'?'多單：成本＋TP1':'空單：成本－TP1')+
-    '<div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-top:5px"><span>成本 '+Math.round(en).toLocaleString()+'</span><span>TP1 +'+tp1+' 點</span><strong style="font-size:21px;color:'+(dir==='B'?'#16a34a':'#dc2626')+'">'+Math.round(target).toLocaleString()+'</strong></div>';
+    '<div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;margin-top:5px"><span>成本 '+Math.round(en).toLocaleString()+'</span><span>TP1 +'+tp1+' 點</span><strong style="font-size:21px;color:'+(dir==='B'?'#dc2626':'#16a34a')+'">'+Math.round(target).toLocaleString()+'</strong></div>';
 };
 
 window.addDtrade = async function() {
@@ -3433,7 +3433,11 @@ function renderRangeReference(){
       tp2=round5(remaining*0.75)+' 點';
       tp3=round5(remaining*0.90)+' 點';
       advice='估算剩餘波動空間 '+spaceText+'；TP1先分批，TP2觀察延伸，TP3僅供順勢單參考。若行情轉弱，不必等滿目標。';
-      if(amp/avg20>=0.8) advice='今日已消耗近20日均幅 '+usedText+'，剩餘空間可能有限；避免追價，優先分批停利。'+advice;
+      if(amp/avg20>=0.8){
+        advice='⚠️ 今日振幅已消耗 '+usedText+'，已進入高波動消耗區；不建議新開倉或追單，剩餘空間 '+spaceText+' 只是統計估算，不代表值得進場。已有部位以分批停利及風險管理為主。';
+      }else if(amp/avg20>=0.6){
+        advice='⚠️ 今日振幅已消耗 '+usedText+'（已走超過近20日平均振幅的六成）；不建議追價或追加新單，剩餘空間 '+spaceText+' 不等於可安全進場的空間。若尚未進場，優先等待回檔／整理後重新確認訊號；已有部位以管理為主。';
+      }
     }
   }
   var bandHtml=validBands.map(function(b){
@@ -3470,7 +3474,7 @@ function renderRangeReference(){
       positionTpHtml='<div style="margin-top:10px;border:1px solid var(--border);border-radius:8px;padding:10px">'
         +'<div style="font-size:12px;font-weight:800;margin-bottom:7px">目前未平倉｜TP1 成本價換算出場指數</div>'
         +posRows.map(function(x){
-          var color=x.dir==='多單'?'#16a34a':'#dc2626';
+          var color=x.dir==='多單'?'#dc2626':'#16a34a';
           return '<div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--border)">'
             +'<div><div style="font-size:11px;color:var(--muted)">'+x.id+'｜'+x.dir+'｜成本 '+fmt(x.cost)+'｜剩餘 '+x.remaining+'口</div>'
             +'<div style="font-size:11px;color:var(--muted)">'+(x.dir==='多單'?'成本 + TP1 '+fmt(tp1):'成本 − TP1 '+fmt(tp1))+'</div></div>'
