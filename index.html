@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d0f14">
-<title>每日衝浪板｜P1 V106</title>
+<title>每日衝浪板｜P1 V107</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -1465,7 +1465,7 @@ body.light .modal-box,body.light #allTimeModal>div,body.light #archiveModal>div,
   </div>
 </div>
 
-<div class="footer">每日衝浪板 P1 V106 · TP1 即時出場參考 · 動態停利空間 · 小台／微台商品切換 · Firebase 雲端同步 · 僅供參考</div>
+<div class="footer">每日衝浪板 P1 V107 · TP1 即時出場參考 · 動態停利空間 · 小台／微台商品切換 · Firebase 雲端同步 · 僅供參考</div>
 
 <script type="module">
 
@@ -2594,9 +2594,9 @@ function getDWaveRanges(){
   // V101：快取只能供檢視，過期／失敗資料不可用於即時浪級判定。
   if(!a.dataReady) return {small:make(null,null),middle:make(null,null),large:make(null,null)}; // 更新失敗時仍沿用最後一次成功資料
   // 優先使用 Apps Script 依新版公式計算出的 rankValues。
-  var s=make(rv.rank1,rv.rank1to7Average);
-  var m=make(rv.rank5to10Average,rv.rank5to15Average);
-  var l=make(rv.rank15to20Average,rv.rank20);
+  var s=make(rv.rank1,rv.rank1to5Average);
+  var m=make(rv.rank6to9Average,rv.rank10to13Average);
+  var l=make(rv.rank14to20Average,rv.rank20);
   if(a.smallWave && valid(a.smallWave.min) && valid(a.smallWave.max)) s=make(a.smallWave.min,a.smallWave.max);
   if(a.middleWave && valid(a.middleWave.min) && valid(a.middleWave.max)) m=make(a.middleWave.min,a.middleWave.max);
   if(a.largeWave && valid(a.largeWave.min) && valid(a.largeWave.max)) l=make(a.largeWave.min,a.largeWave.max);
@@ -4897,9 +4897,9 @@ function validateWavePayload_(data){
   var src=data && (data.data || data.amplitude || data.wave || data);
   if(!data || !data.ok || !src) throw new Error((data&&data.error)||'Apps Script 沒有回傳有效資料');
   var rv=src.rankValues || data.rankValues || {};
-  var required=['rank1','rank20','rank1to7Average','rank5to10Average','rank5to15Average','rank15to20Average'];
+  var required=['rank20'];
   var missing=required.filter(function(k){return rv[k]==null || !isFinite(Number(rv[k]));});
-  if(missing.length) throw new Error('三浪計算欄位不足：'+missing.join(', '));
+  if(missing.length) throw new Error('20日最大振幅欄位不足：'+missing.join(', '));
   var records=Array.isArray(src.records)?src.records:(Array.isArray(data.records)?data.records:[]);
   var dateSet={};
   records.forEach(function(x){ if(x && x.date) dateSet[String(x.date)]=true; });
@@ -4939,6 +4939,20 @@ function saveWaveApiAndRefresh(){
   loadAmplitude(true);
 }
 function refreshWaveAmplitudeNow(){ loadAmplitude(true); }
+function calculateRankedWaveBands(records){
+  var vals=(records||[]).map(function(x){
+    var v=x && x.amplitude!=null ? Number(x.amplitude) : (x && x.high!=null && x.low!=null ? Number(x.high)-Number(x.low) : NaN);
+    return isFinite(v)&&v>0?v:null;
+  }).filter(function(v){return v!=null;}).sort(function(a,b){return a-b;});
+  if(vals.length<20) throw new Error('有效振幅不足20筆，無法計算新三浪區間');
+  function avg(a,b){return vals.slice(a-1,b).reduce(function(s,v){return s+v;},0)/(b-a+1);}
+  return {
+    rank1:vals[0], rank20:vals[19],
+    rank1to5Average:avg(1,5), rank6to9Average:avg(6,9),
+    rank10to13Average:avg(10,13), rank14to20Average:avg(14,20)
+  };
+}
+
 async function loadAmplitude(forceRefresh){
   var apiUrl=getWaveApiUrl();
   var input=document.getElementById('wave-api-url-input');
@@ -4951,7 +4965,7 @@ async function loadAmplitude(forceRefresh){
     if(!res.ok) throw new Error('API HTTP '+res.status+'：'+res.statusText);
     var data=await res.json();
     var checked=validateWavePayload_(data);
-    var src=checked.src,rv=checked.rv;
+    var src=checked.src,rv=calculateRankedWaveBands(checked.records);
     function obj(name,minKey,maxKey){
       var o=src[name]||data[name];
       if(o && waveNum_(o.min)!=null && waveNum_(o.max)!=null) return {min:waveNum_(o.min),max:waveNum_(o.max)};
@@ -4959,9 +4973,9 @@ async function loadAmplitude(forceRefresh){
     }
     _ampData=data;
     D_WAVE_AMPLITUDE={
-      smallWave:obj('smallWave','rank1','rank1to7Average'),
-      middleWave:obj('middleWave','rank5to10Average','rank5to15Average'),
-      largeWave:obj('largeWave','rank15to20Average','rank20'),
+      smallWave:{min:rv.rank1,max:rv.rank1to5Average},
+      middleWave:{min:rv.rank6to9Average,max:rv.rank10to13Average},
+      largeWave:{min:rv.rank14to20Average,max:rv.rank20},
       rankValues:rv,small:waveNum_(src.small),medium:waveNum_(src.medium),large:waveNum_(src.large),
       avg20:waveNum_(src.avg20!=null?src.avg20:data.avg20),
       latest:waveNum_(src.latest!=null?src.latest:(src.latestAmplitude!=null?src.latestAmplitude:data.latest)),
@@ -5074,7 +5088,7 @@ function renderDWaveAmplitude(){
   var cards='<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">'+ranges.map(function(x){return '<div style="padding:11px 6px;border:1px solid '+x[2]+'55;border-radius:9px;text-align:center;background:var(--bg3)"><div style="font-size:12px;font-weight:700;color:'+x[2]+'">'+x[0]+'</div><div style="font-size:17px;font-weight:800;margin-top:5px">'+fmt(x[1]&&x[1].min)+' ～ '+fmt(x[1]&&x[1].max)+'</div><div style="font-size:10px;color:var(--muted)">點</div></div>';}).join('')+'</div>';
   var seq=a.recent3Days||[];
   var summary='<div style="margin-top:10px;padding:10px;background:var(--bg3);border-radius:8px;font-size:11px;color:var(--muted);line-height:1.8">20日平均 <b style="color:var(--text)">'+fmt(a.avg20)+' 點</b>　｜　最新日振幅 <b style="color:var(--text)">'+fmt(a.latest)+' 點</b><br>資料日期 <b style="color:var(--text)">'+esc(a.date||'—')+'</b>　｜　API產生時間 <b style="color:var(--text)">'+esc(a.generatedAt||'—')+'</b><br>有效不重複交易日 <b style="color:var(--text)">'+fmt(a.records&&a.records.length)+'/20</b></div>';
-  var ranks='<div style="margin-top:9px;padding:10px;background:var(--bg3);border-radius:8px;font-size:10px;color:var(--muted);line-height:1.8">Rank 1 <b style="color:var(--text)">'+fmt(rv.rank1)+'</b>　1～7平均 <b style="color:var(--text)">'+fmt(rv.rank1to7Average)+'</b>　5～10平均 <b style="color:var(--text)">'+fmt(rv.rank5to10Average)+'</b><br>5～15平均 <b style="color:var(--text)">'+fmt(rv.rank5to15Average)+'</b>　15～20平均 <b style="color:var(--text)">'+fmt(rv.rank15to20Average)+'</b>　Rank 20 <b style="color:var(--text)">'+fmt(rv.rank20)+'</b></div>';
+  var ranks='<div style="margin-top:9px;padding:10px;background:var(--bg3);border-radius:8px;font-size:10px;color:var(--muted);line-height:1.8">排名1（最小） <b style="color:var(--text)">'+fmt(rv.rank1)+'</b>　排名1～5平均 <b style="color:var(--text)">'+fmt(rv.rank1to5Average)+'</b><br>排名6～9平均 <b style="color:var(--text)">'+fmt(rv.rank6to9Average)+'</b>　排名10～13平均 <b style="color:var(--text)">'+fmt(rv.rank10to13Average)+'</b><br>排名14～20平均 <b style="color:var(--text)">'+fmt(rv.rank14to20Average)+'</b>　排名20（最大） <b style="color:var(--text)">'+fmt(rv.rank20)+'</b></div>';
   var recent='<div style="margin-top:9px;font-size:11px;color:var(--muted)"><b>最近3個交易日</b>：'+(seq.length?seq.slice(0,3).map(function(d){return esc(d.date)+' '+fmt(d.amplitude)+'點';}).join('　／　'):'尚無資料')+'</div>';
   el.innerHTML=staleNotice+cards+summary+ranks+recent+'<div style="margin-top:12px;font-size:12px;font-weight:700">最近20個交易日明細（由新到舊）</div>'+makeRecordsTable(a.records);
 }
