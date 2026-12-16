@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d0f14">
-<title>每日衝浪板｜P1 V108</title>
+<title>每日衝浪板｜P1 V109</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -1044,7 +1044,7 @@ body.light .modal-box,body.light #allTimeModal>div,body.light #archiveModal>div,
     <!-- 篩選列 -->
     <div class="filter-bar">
       <label>日期</label>
-      <input type="text" id="flt-date" placeholder="如 20260528" oninput="autoFormatDDate(this)">
+      <input type="text" id="flt-date" inputmode="numeric" autocomplete="off" placeholder="如 20260528" onblur="autoFormatDDate(this)">
       <label>月份</label>
       <select id="flt-month">
         <option value="">全部</option>
@@ -1145,8 +1145,8 @@ body.light .modal-box,body.light #allTimeModal>div,body.light #archiveModal>div,
           <div class="fg"><label>進場點數 <span style="color:var(--muted2)">（可手動修正）</span></label><input id="D-en" type="number" placeholder="由 MTX 報價帶入" oninput="updateDEntryTp1Preview()" onchange="updateDEntryTp1Preview()"></div>
           <div class="fg" style="grid-column:1/-1"><div id="D-entry-tp1-preview" style="padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);font-size:12px;color:var(--muted)">輸入進場價後，即時顯示 TP1 出場參考價。</div></div>
           <div class="fg"><label>出場價 <span style="color:var(--muted2)">（自動）</span></label><input id="D-ex" type="number" placeholder="由 MTX 報價帶入"></div>
-          <div class="fg"><label>進場時間</label><input id="D-entry-time" type="text" inputmode="numeric" autocomplete="off" placeholder="輸入12位數字：年月日時分" oninput="formatDDateTimeDigits(this)"></div>
-          <div class="fg"><label>出場時間</label><input id="D-exit-time" type="text" inputmode="numeric" autocomplete="off" placeholder="輸入12位數字：年月日時分" oninput="formatDDateTimeDigits(this)"></div>
+          <div class="fg"><label>進場時間</label><input id="D-entry-time" type="text" inputmode="numeric" autocomplete="off" placeholder="輸入12位數字：年月日時分" onblur="formatDDateTimeDigits(this)"></div>
+          <div class="fg"><label>出場時間</label><input id="D-exit-time" type="text" inputmode="numeric" autocomplete="off" placeholder="輸入12位數字：年月日時分" onblur="formatDDateTimeDigits(this)"></div>
           <div class="fg"><label>進場原因</label>
             <select id="D-entry-reason" class="entry-choice-select" aria-label="進場原因">
               <option value="">請選擇</option>
@@ -1385,8 +1385,8 @@ body.light .modal-box,body.light #allTimeModal>div,body.light #archiveModal>div,
     <input type="hidden" id="Dedit-idx">
     <div class="form-grid" style="grid-template-columns:1fr 1fr">
       <div class="fg"><label>日期</label><input id="Dedit-date" type="text" inputmode="numeric" autocomplete="off" placeholder="輸入8位數字：年月日（20261216）" onblur="autoFormatDDate(this);refreshMergeTradeOptions()"></div>
-      <div class="fg"><label>進場時間</label><input id="Dedit-entry-time" type="text" inputmode="numeric" autocomplete="off" placeholder="輸入12位數字：年月日時分" oninput="formatDDateTimeDigits(this)"></div>
-      <div class="fg"><label>出場時間</label><input id="Dedit-exit-time" type="text" inputmode="numeric" autocomplete="off" placeholder="輸入12位數字：年月日時分" oninput="formatDDateTimeDigits(this)"></div>
+      <div class="fg"><label>進場時間</label><input id="Dedit-entry-time" type="text" inputmode="numeric" autocomplete="off" placeholder="輸入12位數字：年月日時分" onblur="formatDDateTimeDigits(this)"></div>
+      <div class="fg"><label>出場時間</label><input id="Dedit-exit-time" type="text" inputmode="numeric" autocomplete="off" placeholder="輸入12位數字：年月日時分" onblur="formatDDateTimeDigits(this)"></div>
       <div class="fg"><label>初始口數</label><input id="Dedit-entry-lots" type="number" min="1" placeholder="3"></div>
       <div class="fg"><label>本次出場口數</label><input id="Dedit-lots" type="number" min="1" placeholder="1"></div>
       <div class="fg"><label>交易ID</label><input id="Dedit-trade-id" type="text" placeholder="2026-09-17-01"></div>
@@ -1465,7 +1465,7 @@ body.light .modal-box,body.light #allTimeModal>div,body.light #archiveModal>div,
   </div>
 </div>
 
-<div class="footer">每日衝浪板 P1 V108 · TP1 即時出場參考 · 動態停利空間 · 小台／微台商品切換 · Firebase 雲端同步 · 僅供參考</div>
+<div class="footer">每日衝浪板 P1 V109 · TP1 即時出場參考 · 動態停利空間 · 小台／微台商品切換 · Firebase 雲端同步 · 僅供參考</div>
 
 <script type="module">
 
@@ -4237,15 +4237,23 @@ window.autoFormatDDate = function(input) {
   if (result) input.value = result;
 };
 
-// 鍵盤數字輸入：YYYYMMDDHHmm → YYYY-MM-DDTHH:mm，儲存格式仍沿用既有 ISO 本地時間。
+// 日期時間欄位：輸入期間完全不改寫內容，避免游標跳位／數字重複。
+// 離開欄位時才將 YYYYMMDDHHmm 整理成既有 ISO 本地時間格式。
 window.formatDDateTimeDigits = function(el){
   if(!el) return;
-  var d=String(el.value||'').replace(/\D/g,'').slice(0,12);
-  if(d.length>4) d=d.slice(0,4)+'-'+d.slice(4);
-  if(d.length>7) d=d.slice(0,7)+'-'+d.slice(7);
-  if(d.length>10) d=d.slice(0,10)+'T'+d.slice(10);
-  if(d.length>13) d=d.slice(0,13)+':'+d.slice(13);
-  el.value=d;
+  var raw=String(el.value||'').trim();
+  if(!raw) return;
+  var digits=raw.replace(/\D/g,'').slice(0,12);
+  if(digits.length!==12) return; // 未輸入完整 12 位時保留原值，避免擅自猜測
+  var y=digits.slice(0,4), mo=digits.slice(4,6), day=digits.slice(6,8);
+  var hh=digits.slice(8,10), mm=digits.slice(10,12);
+  var year=Number(y), month=Number(mo), date=Number(day);
+  var hour=Number(hh), minute=Number(mm);
+  var check=new Date(year, month-1, date);
+  if(!year || month<1 || month>12 || date<1 ||
+     check.getFullYear()!==year || check.getMonth()!==month-1 ||
+     check.getDate()!==date || hour>23 || minute>59) return;
+  el.value=y+'-'+mo+'-'+day+'T'+hh+':'+mm;
 };
 function displayDDateTimeForKeyboard(v){
   if(!v) return '';
