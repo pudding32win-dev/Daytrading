@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d0f14">
-<title>每日衝浪板｜P1 V107</title>
+<title>每日衝浪板｜P1 V108</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -1114,7 +1114,7 @@ body.light .modal-box,body.light #allTimeModal>div,body.light #archiveModal>div,
       <div class="card-hd"><span>➕ 新增當沖交易</span><span style="margin-left:auto;font-size:10px;color:var(--muted)">進場價＋進場時間必填</span></div>
       <div class="card-bd">
         <div class="form-grid">
-          <div class="fg"><label>日期</label><input id="D-date" placeholder="2026/5/27" onblur="autoFormatDDate(this);refreshMergeTradeOptions()"></div>
+          <div class="fg"><label>日期</label><input id="D-date" type="text" inputmode="numeric" autocomplete="off" placeholder="輸入8位數字：年月日（20261216）" onblur="autoFormatDDate(this);refreshMergeTradeOptions()"></div>
           <div class="fg"><label>初始口數</label><input id="D-entry-lots" type="number" min="1" placeholder="例：3"></div>
           <div class="fg"><label>本次出場口數</label><input id="D-lots" type="number" min="1" placeholder="例：1"></div>
           <div class="fg" style="display:none!important" aria-hidden="true"><label>市場方向認知</label>
@@ -1145,8 +1145,8 @@ body.light .modal-box,body.light #allTimeModal>div,body.light #archiveModal>div,
           <div class="fg"><label>進場點數 <span style="color:var(--muted2)">（可手動修正）</span></label><input id="D-en" type="number" placeholder="由 MTX 報價帶入" oninput="updateDEntryTp1Preview()" onchange="updateDEntryTp1Preview()"></div>
           <div class="fg" style="grid-column:1/-1"><div id="D-entry-tp1-preview" style="padding:9px 11px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);font-size:12px;color:var(--muted)">輸入進場價後，即時顯示 TP1 出場參考價。</div></div>
           <div class="fg"><label>出場價 <span style="color:var(--muted2)">（自動）</span></label><input id="D-ex" type="number" placeholder="由 MTX 報價帶入"></div>
-          <div class="fg"><label>進場時間</label><input id="D-entry-time" type="datetime-local" class="readonly-input"></div>
-          <div class="fg"><label>出場時間</label><input id="D-exit-time" type="datetime-local" class="readonly-input"></div>
+          <div class="fg"><label>進場時間</label><input id="D-entry-time" type="text" inputmode="numeric" autocomplete="off" placeholder="輸入12位數字：年月日時分" oninput="formatDDateTimeDigits(this)"></div>
+          <div class="fg"><label>出場時間</label><input id="D-exit-time" type="text" inputmode="numeric" autocomplete="off" placeholder="輸入12位數字：年月日時分" oninput="formatDDateTimeDigits(this)"></div>
           <div class="fg"><label>進場原因</label>
             <select id="D-entry-reason" class="entry-choice-select" aria-label="進場原因">
               <option value="">請選擇</option>
@@ -1384,9 +1384,9 @@ body.light .modal-box,body.light #allTimeModal>div,body.light #archiveModal>div,
     </div>
     <input type="hidden" id="Dedit-idx">
     <div class="form-grid" style="grid-template-columns:1fr 1fr">
-      <div class="fg"><label>日期</label><input id="Dedit-date" placeholder="2026/5/27" onblur="autoFormatDDate(this);refreshMergeTradeOptions()"></div>
-      <div class="fg"><label>進場時間</label><input id="Dedit-entry-time" type="datetime-local"></div>
-      <div class="fg"><label>出場時間</label><input id="Dedit-exit-time" type="datetime-local"></div>
+      <div class="fg"><label>日期</label><input id="Dedit-date" type="text" inputmode="numeric" autocomplete="off" placeholder="輸入8位數字：年月日（20261216）" onblur="autoFormatDDate(this);refreshMergeTradeOptions()"></div>
+      <div class="fg"><label>進場時間</label><input id="Dedit-entry-time" type="text" inputmode="numeric" autocomplete="off" placeholder="輸入12位數字：年月日時分" oninput="formatDDateTimeDigits(this)"></div>
+      <div class="fg"><label>出場時間</label><input id="Dedit-exit-time" type="text" inputmode="numeric" autocomplete="off" placeholder="輸入12位數字：年月日時分" oninput="formatDDateTimeDigits(this)"></div>
       <div class="fg"><label>初始口數</label><input id="Dedit-entry-lots" type="number" min="1" placeholder="3"></div>
       <div class="fg"><label>本次出場口數</label><input id="Dedit-lots" type="number" min="1" placeholder="1"></div>
       <div class="fg"><label>交易ID</label><input id="Dedit-trade-id" type="text" placeholder="2026-09-17-01"></div>
@@ -1465,7 +1465,7 @@ body.light .modal-box,body.light #allTimeModal>div,body.light #archiveModal>div,
   </div>
 </div>
 
-<div class="footer">每日衝浪板 P1 V107 · TP1 即時出場參考 · 動態停利空間 · 小台／微台商品切換 · Firebase 雲端同步 · 僅供參考</div>
+<div class="footer">每日衝浪板 P1 V108 · TP1 即時出場參考 · 動態停利空間 · 小台／微台商品切換 · Firebase 雲端同步 · 僅供參考</div>
 
 <script type="module">
 
@@ -2903,8 +2903,8 @@ window.openEditDtrade = function(idx) {
   if (!r) return;
   document.getElementById('Dedit-idx').value  = idx;
   document.getElementById('Dedit-date').value = r.date || '';
-  document.getElementById('Dedit-entry-time').value = r.entryTime || '';
-  document.getElementById('Dedit-exit-time').value = r.exitTime || '';
+  document.getElementById('Dedit-entry-time').value = displayDDateTimeForKeyboard(r.entryTime || '');
+  document.getElementById('Dedit-exit-time').value = displayDDateTimeForKeyboard(r.exitTime || '');
   document.getElementById('Dedit-entry-lots').value = r.entryLots || r.lots || 1;
   document.getElementById('Dedit-lots').value = r.lots || 1;
   document.getElementById('Dedit-trade-id').value = r.tradeId || '';
@@ -4236,6 +4236,23 @@ window.autoFormatDDate = function(input) {
   var result = normalizeDate(input.value);
   if (result) input.value = result;
 };
+
+// 鍵盤數字輸入：YYYYMMDDHHmm → YYYY-MM-DDTHH:mm，儲存格式仍沿用既有 ISO 本地時間。
+window.formatDDateTimeDigits = function(el){
+  if(!el) return;
+  var d=String(el.value||'').replace(/\D/g,'').slice(0,12);
+  if(d.length>4) d=d.slice(0,4)+'-'+d.slice(4);
+  if(d.length>7) d=d.slice(0,7)+'-'+d.slice(7);
+  if(d.length>10) d=d.slice(0,10)+'T'+d.slice(10);
+  if(d.length>13) d=d.slice(0,13)+':'+d.slice(13);
+  el.value=d;
+};
+function displayDDateTimeForKeyboard(v){
+  if(!v) return '';
+  var d=new Date(v);
+  if(isNaN(d.getTime())) return String(v).replace(' ','T').slice(0,16);
+  return formatLocalDateTimeInput(d);
+}
 
 window.clearDFilter = function() {
   ['flt-date','flt-month','flt-year','flt-wave','flt-pnl'].forEach(function(id){
