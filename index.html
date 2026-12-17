@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d0f14">
-<title>每日衝浪板｜V110</title>
+<title>每日衝浪板｜V111</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -1465,7 +1465,7 @@ body.light .modal-box,body.light #allTimeModal>div,body.light #archiveModal>div,
   </div>
 </div>
 
-<div class="footer">每日衝浪板 P1 V110 · TP浪級資訊整合 · TP1 即時出場參考 · 動態停利空間 · 小台／微台商品切換 · Firebase 雲端同步 · 僅供參考</div>
+<div class="footer">每日衝浪板 V111 · TP浪級資訊整合 · TP1 即時出場參考 · 動態停利空間 · 小台／微台商品切換 · Firebase 雲端同步 · 僅供參考</div>
 
 <script type="module">
 
@@ -3440,17 +3440,17 @@ function renderRangeReference(){
       }
     }
   }
-  // V110：將各浪級振幅區間與高低點參考價，直接整合到對應 TP 卡片。
+  // V111：放大各浪級參考價字體；將振幅區間與高低點參考價，直接整合到對應 TP 卡片。
   function tpBandDetail(name){
     var b=validBands.find(function(x){return x.name===name;});
-    if(!b) return '<div style="font-size:10px;color:var(--muted);margin-top:7px">振幅區間：尚無資料</div>';
+    if(!b) return '<div style="font-size:12px;color:var(--muted);margin-top:7px">振幅區間：尚無資料</div>';
     var min=b.range.min,max=b.range.max;
     var highLow=fmt(h-max)+' ～ '+fmt(h-min);
     var lowHigh=fmt(l+min)+' ～ '+fmt(l+max);
     return '<div style="border-top:1px solid var(--border);margin-top:7px;padding-top:6px">'
-      +'<div style="font-size:10px;color:var(--muted)">振幅區間：'+fmt(min)+'～'+fmt(max)+' 點</div>'
-      +'<div style="font-size:10px;color:#16a34a;margin-top:4px">高點回落：'+highLow+'</div>'
-      +'<div style="font-size:10px;color:#dc2626">低點反彈：'+lowHigh+'</div></div>';
+      +'<div style="font-size:12px;color:var(--muted);font-weight:600">振幅區間：'+fmt(min)+'～'+fmt(max)+' 點</div>'
+      +'<div style="font-size:13px;color:#16a34a;font-weight:700;margin-top:5px">高點回落：'+highLow+'</div>'
+      +'<div style="font-size:13px;color:#dc2626;font-weight:700">低點反彈：'+lowHigh+'</div></div>';
   }
   function tpCard(label,wave,value){
     return '<div style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:8px;min-width:0">'
