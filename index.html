@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d0f14">
-<title>每日衝浪板｜V111</title>
+<title>每日衝浪板｜V112</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -1465,7 +1465,7 @@ body.light .modal-box,body.light #allTimeModal>div,body.light #archiveModal>div,
   </div>
 </div>
 
-<div class="footer">每日衝浪板 V111 · TP浪級資訊整合 · TP1 即時出場參考 · 動態停利空間 · 小台／微台商品切換 · Firebase 雲端同步 · 僅供參考</div>
+<div class="footer">每日衝浪板 V112 · TP浪級資訊整合 · TP1 即時出場參考 · 動態停利空間 · 小台／微台商品切換 · Firebase 雲端同步 · 僅供參考</div>
 
 <script type="module">
 
@@ -3440,7 +3440,7 @@ function renderRangeReference(){
       }
     }
   }
-  // V111：放大各浪級參考價字體；將振幅區間與高低點參考價，直接整合到對應 TP 卡片。
+  // V112：調整近20日振幅排序後的三浪分界；TP卡片同步使用新區間。
   function tpBandDetail(name){
     var b=validBands.find(function(x){return x.name===name;});
     if(!b) return '<div style="font-size:12px;color:var(--muted);margin-top:7px">振幅區間：尚無資料</div>';
@@ -4983,8 +4983,9 @@ function calculateRankedWaveBands(records){
   function avg(a,b){return vals.slice(a-1,b).reduce(function(s,v){return s+v;},0)/(b-a+1);}
   return {
     rank1:vals[0], rank20:vals[19],
-    rank1to5Average:avg(1,5), rank6to9Average:avg(6,9),
-    rank10to13Average:avg(10,13), rank14to20Average:avg(14,20)
+    rank1to5Average:avg(1,5),
+    rank6to7Average:avg(6,7), rank8to10Average:avg(8,10),
+    rank11to19Average:avg(11,19)
   };
 }
 
@@ -5009,8 +5010,8 @@ async function loadAmplitude(forceRefresh){
     _ampData=data;
     D_WAVE_AMPLITUDE={
       smallWave:{min:rv.rank1,max:rv.rank1to5Average},
-      middleWave:{min:rv.rank6to9Average,max:rv.rank10to13Average},
-      largeWave:{min:rv.rank14to20Average,max:rv.rank20},
+      middleWave:{min:rv.rank6to7Average,max:rv.rank8to10Average},
+      largeWave:{min:rv.rank11to19Average,max:rv.rank20},
       rankValues:rv,small:waveNum_(src.small),medium:waveNum_(src.medium),large:waveNum_(src.large),
       avg20:waveNum_(src.avg20!=null?src.avg20:data.avg20),
       latest:waveNum_(src.latest!=null?src.latest:(src.latestAmplitude!=null?src.latestAmplitude:data.latest)),
@@ -5035,9 +5036,10 @@ async function loadAmplitude(forceRefresh){
     if(cached){
       var csrc=cached.data||cached.amplitude||cached.wave||cached;
       var crv=csrc.rankValues||cached.rankValues||{};
-      function cobj(name,minKey,maxKey){var o=csrc[name]||cached[name];if(o)return {min:waveNum_(o.min),max:waveNum_(o.max)};return {min:waveNum_(crv[minKey]),max:waveNum_(crv[maxKey])};}
+      try{if(Array.isArray(csrc.records)&&csrc.records.length>=20) crv=calculateRankedWaveBands(csrc.records);}catch(rankErr){}
+      function cobj(name,minKey,maxKey){var o=csrc[name]||cached[name];if(o && !Array.isArray(csrc.records))return {min:waveNum_(o.min),max:waveNum_(o.max)};return {min:waveNum_(crv[minKey]),max:waveNum_(crv[maxKey])};}
       D_WAVE_AMPLITUDE={
-        smallWave:cobj('smallWave','rank1','rank1to7Average'),middleWave:cobj('middleWave','rank5to10Average','rank5to15Average'),largeWave:cobj('largeWave','rank15to20Average','rank20'),
+        smallWave:cobj('smallWave','rank1','rank1to5Average'),middleWave:cobj('middleWave','rank6to7Average','rank8to10Average'),largeWave:cobj('largeWave','rank11to19Average','rank20'),
         rankValues:crv,avg20:waveNum_(csrc.avg20!=null?csrc.avg20:cached.avg20),latest:waveNum_(csrc.latest!=null?csrc.latest:(csrc.latestAmplitude!=null?csrc.latestAmplitude:cached.latest)),
         date:csrc.latestDataDate||csrc.latestDate||csrc.lastDate||csrc.date||cached.latestDataDate||cached.latestDate||cached.lastDate||cached.date||null,
         generatedAt:csrc.generatedAt||cached.generatedAt||null,
